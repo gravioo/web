@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buket Bunga dari Namamu 💐</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --cream: #FFF9F3; --beige: #F3E5D8; --rose: #B97883; --rose-d: #9B5D68; --brown: #59483F; --brown-s: #806B5E; --taupe: #9A6658; }
+        body {
+            min-height: 100dvh; font-family: 'Nunito', sans-serif; color: var(--brown);
+            background: radial-gradient(circle at 14% 16%, rgba(247,214,224,.62), transparent 46%),
+                        radial-gradient(circle at 86% 82%, rgba(243,229,216,.8), transparent 50%),
+                        linear-gradient(145deg, #FFF9F3, #FCEEF2 55%, #F6E6DC);
+            display: flex; align-items: center; justify-content: center;
+            padding: clamp(16px, 3vw, 32px) 14px; overflow-x: hidden;
+        }
+        .ambient-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .falling-petal { position: absolute; top: -28px; width: 14px; height: 10px; border-radius: 70% 10%; opacity: 0; animation: petalDrift var(--dur, 11s) linear forwards; }
+        .garden-shell { position: relative; z-index: 2; width: min(100%, 760px); }
+        .garden-card {
+            position: relative; border: 2px solid #FFFDFB; border-radius: 28px;
+            padding: clamp(24px, 4.5vw, 44px) clamp(18px, 4vw, 40px);
+            background: rgba(255, 251, 246, .92); backdrop-filter: blur(8px);
+            box-shadow: 0 20px 52px rgba(89,72,63,.13), inset 0 0 0 1px rgba(185,120,131,.16);
+            text-align: center; animation: cardEnter .65s cubic-bezier(.22,1,.36,1) both;
+        }
+        .tape { position: absolute; width: 88px; height: 24px; background: rgba(247,214,224,.78); border-inline: 2px dotted rgba(255,255,255,.9); box-shadow: 0 2px 6px rgba(89,72,63,.08); pointer-events: none; }
+        .tape-tl { top: -10px; left: 28px; transform: rotate(-6deg); }
+        .tape-tr { top: -10px; right: 28px; transform: rotate(5deg); background: rgba(243,229,216,.88); }
+        .eyebrow { font: 800 .76rem 'Nunito', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--taupe); margin-bottom: 8px; }
+        h1 { font-family: 'Fredoka', sans-serif; font-size: clamp(1.7rem, 4.2vw, 2.4rem); color: var(--brown); line-height: 1.24; margin-bottom: 10px; }
+        .subtitle { font: italic 500 clamp(1rem, 2.2vw, 1.16rem)/1.6 'Playfair Display', serif; color: var(--rose-d); max-width: 540px; margin: 0 auto 22px; }
+        .input-box { max-width: 420px; margin: 0 auto 10px; position: relative; }
+        .name-input {
+            width: 100%; padding: 15px 46px 15px 22px; border-radius: 999px;
+            border: 2px solid rgba(185,120,131,.35); background: #FFFDFB;
+            font: 700 1.08rem 'Nunito', sans-serif; color: var(--brown); text-align: center;
+            letter-spacing: .04em; outline: none; box-shadow: 0 8px 20px rgba(185,120,131,.1); transition: .25s ease;
+        }
+        .name-input::placeholder { color: #AE988C; font-weight: 600; letter-spacing: 0; }
+        .name-input:focus { border-color: var(--rose); box-shadow: 0 0 0 5px rgba(247,214,224,.55), 0 10px 24px rgba(185,120,131,.16); }
+        .clear-btn {
+            position: absolute; right: 12px; top: 50%; translate: 0 -50%; width: 30px; height: 30px;
+            border-radius: 50%; border: none; background: var(--beige); color: var(--taupe);
+            font: 800 .85rem 'Nunito', sans-serif; cursor: pointer; opacity: 0; pointer-events: none; transition: .2s ease;
+        }
+        .clear-btn.is-visible { opacity: 1; pointer-events: auto; }
+        .clear-btn:hover { background: #EAD6C5; transform: scale(1.08); }
+        .input-hint { font-size: .84rem; color: var(--brown-s); margin-bottom: 18px; }
+        .counter-badge { display: inline-block; padding: 3px 11px; border-radius: 999px; background: rgba(247,214,224,.55); color: var(--rose-d); font-weight: 800; margin-left: 6px; }
+
+        .bouquet-stage {
+            position: relative; min-height: 350px; border-radius: 24px; padding: 16px 14px 20px;
+            background: radial-gradient(circle at 50% 42%, rgba(255,255,255,.95), rgba(252,238,242,.72) 72%),
+                        linear-gradient(180deg, #FFFDFB 0%, #FDF2F5 100%);
+            border: 1.5px solid rgba(185,120,131,.22);
+            display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden;
+        }
+        .empty-garden { margin: auto; padding: 20px; color: var(--brown-s); font-size: .95rem; }
+        .empty-garden span { display: block; font: 700 1.45rem 'Caveat', cursive; color: var(--rose-d); margin-bottom: 4px; }
+        .bouquet-svg { width: min(100%, 390px); height: auto; overflow: visible; transform-origin: 50% 92%; animation: gentleSway 4.2s ease-in-out infinite; }
+
+        .b-wrap, .b-ribbon { transition: opacity .45s ease, transform .5s cubic-bezier(.34,1.56,.64,1); transform-box: fill-box; transform-origin: 50% 75%; }
+        .is-hidden-part { opacity: 0; transform: scale(.7); pointer-events: none; }
+        .stem-anim { stroke-dasharray: 240; stroke-dashoffset: 240; animation: growStem .65s cubic-bezier(.22,1,.36,1) forwards; }
+        .leaf-anim, .bloom-anim { transform-box: fill-box; transform-origin: 50% 50%; opacity: 0; transform: scale(0); }
+        .leaf-anim { animation: popPart .48s cubic-bezier(.34,1.56,.64,1) .28s forwards; }
+        .bloom-anim { animation: popPart .65s cubic-bezier(.34,1.56,.64,1) .46s forwards; }
+
+        .letters-pill-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 6px; z-index: 2; }
+        .letter-chip {
+            padding: 3px 10px; border-radius: 999px; background: rgba(255,255,255,.92);
+            border: 1px solid rgba(185,120,131,.3); font: 800 .82rem 'Fredoka', sans-serif; color: var(--rose-d);
+            box-shadow: 0 2px 6px rgba(89,72,63,.07); animation: popPart .35s ease forwards;
+        }
+
+        .closing-note {
+            margin-top: 20px; padding: 18px 20px; border-radius: 20px; display: none;
+            background: linear-gradient(155deg, rgba(252,238,242,.85), rgba(243,229,216,.65));
+            border: 1px solid rgba(185,120,131,.28); opacity: 0; transform: translateY(10px); transition: .5s ease;
+        }
+        .closing-note.is-shown { display: block; opacity: 1; transform: translateY(0); }
+        .closing-note p { font: italic 600 clamp(1rem, 2.3vw, 1.15rem)/1.65 'Playfair Display', serif; color: var(--brown); }
+        .closing-note span { display: block; margin-top: 6px; font: 700 1.2rem 'Caveat', cursive; color: var(--rose-d); }
+        .btn-row { display: flex; justify-content: center; margin-top: 24px; }
+        .btn {
+            display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 28px;
+            border-radius: 999px; border: 1.5px solid rgba(154,102,88,.22); font: 800 .96rem 'Nunito', sans-serif;
+            background: var(--beige); color: var(--brown); cursor: pointer; text-decoration: none; transition: .2s ease;
+        }
+        .btn:hover { background: #EAD8C8; transform: translateY(-2px); }
+        .btn:active { transform: scale(.97); }
+
+        @keyframes cardEnter { from { opacity: 0; transform: translateY(16px) scale(.98); } to { opacity: 1; transform: none; } }
+        @keyframes growStem { to { stroke-dashoffset: 0; } }
+        @keyframes popPart { to { opacity: 1; transform: scale(1); } }
+        @keyframes gentleSway { 0%, 100% { transform: rotate(-1.6deg); } 50% { transform: rotate(1.6deg); } }
+        @keyframes petalDrift { 0% { transform: translate3d(0,0,0) rotate(0); opacity: 0; } 15%, 85% { opacity: .65; } 100% { transform: translate3d(var(--sway,45px),106vh,0) rotate(260deg); opacity: 0; } }
+        @media (max-width: 560px) { .btn { width: 100%; } }
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .stem-anim { stroke-dashoffset: 0; }
+            .leaf-anim, .bloom-anim { opacity: 1; transform: none; }
+        }
+    </style>
+</head>
+<body>
+    <audio id="bg-music" loop><source src="music/love.mp3" type="audio/mpeg"></audio>
+    <div class="ambient-layer" aria-hidden="true"></div>
+
+    <main class="garden-shell">
+        <section class="garden-card">
+            <div class="tape tape-tl"></div>
+            <div class="tape tape-tr"></div>
+
+            <div class="eyebrow">Little Secret Bouquet</div>
+            <h1>Setiap Huruf Namamu Menyatu Jadi Buket Bunga 💐 || Soalnya Gwe Gak Tau Bunga Favorit mu Iya ||</h1>
+            <p class="subtitle">Ketik namamu pelan-pelan di bawah ini—setiap hurufnya akan tumbuh menjadi bunga unik yang berbeda-beda.</p>
+
+            <div class="input-box">
+                <input type="text" id="name-input" class="name-input" maxlength="16" placeholder="Ketik namamu di sini..." autocomplete="off" aria-label="Masukkan nama kamu">
+                <button type="button" id="clear-btn" class="clear-btn" title="Hapus nama" aria-label="Hapus nama">✕</button>
+            </div>
+
+            <div class="input-hint">
+                Setiap huruf menghasilkan jenis bunga yang berbeda ✨
+                <span class="counter-badge" id="flower-count">0 tangkai bunga</span>
+            </div>
+
+            <div class="bouquet-stage">
+                <div class="empty-garden" id="empty-garden">
+                    <span>Buket bunganya masih menunggu namamu...</span>
+                    Mulai ketik 1 huruf untuk merangkai tangkai pertama 🌱
+                </div>
+
+                <svg id="bouquet-svg" class="bouquet-svg" viewBox="0 0 340 325" style="display:none;" aria-label="Buket bunga natural dari namamu">
+                    <defs>
+                        <linearGradient id="kraftBack" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#EAD6C3"/>
+                            <stop offset="100%" stop-color="#D7BCA3"/>
+                        </linearGradient>
+                        <linearGradient id="kraftFront" x1="0" y1="0" x2="1" y2="1">
+                            <stop offset="0%" stop-color="#F7E7D8"/>
+                            <stop offset="100%" stop-color="#E4CCB7"/>
+                        </linearGradient>
+                        <linearGradient id="tissueInner" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#FFFDFB"/>
+                            <stop offset="100%" stop-color="#FBE7ED"/>
+                        </linearGradient>
+                        <filter id="softPetal" x="-15%" y="-15%" width="130%" height="130%">
+                            <feDropShadow dx="0" dy="1.5" stdDeviation="1.4" flood-color="#59483F" flood-opacity="0.16"/>
+                        </filter>
+                    </defs>
+
+                    <g id="wrap-back" class="b-wrap is-hidden-part">
+                        <path d="M170 302 L62 136 Q170 86 278 136 Z" fill="url(#kraftBack)" stroke="#CBB097" stroke-width="1.5"/>
+                        <path d="M170 300 L78 148 Q125 112 170 124 Q215 112 262 148 Z" fill="url(#tissueInner)" opacity=".95"/>
+                    </g>
+
+                    <g id="foliage-layer"></g>
+                    <g id="stems-layer"></g>
+                    <g id="heads-layer"></g>
+
+                    <g id="wrap-front" class="b-ribbon is-hidden-part">
+                        <path d="M170 308 L94 190 Q170 218 246 190 Z" fill="url(#kraftFront)" stroke="#D4B9A2" stroke-width="1.5"/>
+                        <path d="M170 308 L108 198 Q170 222 170 308 Z" fill="#E9D3BF" opacity=".6"/>
+                        <path d="M170 234 C142 214, 120 236, 152 245 Z" fill="#B97883"/>
+                        <path d="M170 234 C198 214, 220 236, 188 245 Z" fill="#B97883"/>
+                        <path d="M163 238 L144 282 L157 274 L168 242 Z" fill="#9B5D68"/>
+                        <path d="M177 238 L196 282 L183 274 L172 242 Z" fill="#9B5D68"/>
+                        <rect x="163" y="232" width="14" height="11" rx="4" fill="#9B5D68" stroke="#FFFDFB" stroke-width="1.4"/>
+                    </g>
+                </svg>
+
+                <div class="letters-pill-row" id="letters-row"></div>
+            </div>
+
+            <div class="closing-note" id="closing-note">
+                <p id="closing-text"></p>
+                <span>— buket bunga spesial yang dirangkai dari namamu 🌷</span>
+            </div>
+
+            <div class="btn-row">
+                <a href="last.html" class="btn">← Kembali ke Galeri</a>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (() => {
+            'use strict';
+
+            const $ = (s) => document.querySelector(s);
+            const nameInput = $('#name-input'), clearBtn = $('#clear-btn');
+            const emptyGarden = $('#empty-garden'), flowerCount = $('#flower-count');
+            const bouquetSvg = $('#bouquet-svg'), foliageLayer = $('#foliage-layer');
+            const stemsLayer = $('#stems-layer'), headsLayer = $('#heads-layer');
+            const wrapBack = $('#wrap-back'), wrapFront = $('#wrap-front'), lettersRow = $('#letters-row');
+            const closingNote = $('#closing-note'), closingText = $('#closing-note p'), music = $('#bg-music');
+
+            if (music) {
+                music.volume = 0.55;
+                const play = () => music.play().catch(() => {});
+                document.body.addEventListener('pointerdown', play, { once: true });
+                nameInput.addEventListener('focus', play, { once: true });
+            }
+
+            const PALETTES = [
+                ['#D87A90', '#EC9FB1', '#F9CED8', '#E9B949'],
+                ['#E28C7A', '#F3AF9E', '#FBD6CB', '#D9822B'],
+                ['#B88EC9', '#D2B3DF', '#EBDCF2', '#F2C94C'],
+                ['#E87A96', '#F5A3B7', '#FFD6E0', '#F4C430'],
+                ['#E8B07D', '#F4CEA6', '#FBE6CE', '#B86B43'],
+                ['#C96A7B', '#DF8B9A', '#F5C2CB', '#F2C14E'],
+                ['#E6C5B0', '#F5E3D7', '#FFFDFB', '#DDA15E'],
+                ['#E5989B', '#F4B8BA', '#FDE2E4', '#E09F3E'],
+                ['#9FB4C7', '#C2D3E2', '#E8F0F7', '#F4D35E'],
+                ['#E6B85C', '#F3D288', '#FBEBC4', '#7F4F24']
+            ];
+
+            const BOUQUET_SPOTS = [
+                [170, 134, 1.12,   0],
+                [138, 146, 1.04, -14],
+                [202, 146, 1.04,  14],
+                [152, 106, 1.02,  -7],
+                [188, 106, 1.02,   7],
+                [112, 162, 0.94, -24],
+                [228, 162, 0.94,  24],
+                [170, 164, 0.98,   2],
+                [122, 122, 0.92, -18],
+                [218, 122, 0.92,  18],
+                [170,  84, 0.90,   0],
+                [ 98, 138, 0.86, -28],
+                [242, 138, 0.86,  28],
+                [138, 174, 0.90, -10],
+                [202, 174, 0.90,  10],
+                [170, 184, 0.88,   0]
+            ];
+
+            const TOTAL_TYPES = 12;
+            const ring = (n, off, fn) => Array.from({ length: n }, (_, k) => fn(k * (360 / n) + off)).join('');
+            const svgEl = (tag, attrs) => {
+                const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+                for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+                return el;
+            };
+
+            function buildNaturalBloom(type, c1, c2, c3, core) {
+                switch (type) {
+                    case 0:
+                        return `
+                            ${ring(7, 0, a => `<path d="M0 0 C-12 -6,-16 -20,0 -23 C16 -20,12 -6,0 0Z" fill="${c1}" transform="rotate(${a})"/>`)}
+                            ${ring(6, 25, a => `<path d="M0 0 C-10 -5,-13 -16,0 -18 C13 -16,10 -5,0 0Z" fill="${c2}" transform="rotate(${a})"/>`)}
+                            ${ring(5, 10, a => `<path d="M0 0 C-7 -4,-9 -11,0 -13 C9 -11,7 -4,0 0Z" fill="${c3}" transform="rotate(${a})"/>`)}
+                            <path d="M-4 -2 C-5 -7,5 -7,4 -2 C3 3,-3 3,-2 -1 C-1 -3,2 -3,1 0" stroke="${c1}" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                        `;
+                    case 1:
+                        return `
+                            ${ring(8, 0, a => `<path d="M0 0 C-11 -8,-14 -21,-4 -23 C0 -21,2 -24,6 -22 C14 -19,11 -7,0 0Z" fill="${c1}" transform="rotate(${a})"/>`)}
+                            ${ring(7, 22, a => `<path d="M0 0 C-8 -6,-10 -16,0 -17 C10 -16,8 -6,0 0Z" fill="${c2}" transform="rotate(${a})"/>`)}
+                            ${ring(5, 40, a => `<ellipse cx="0" cy="-7" rx="5.5" ry="7.5" fill="${c3}" transform="rotate(${a})"/>`)}
+                            <circle cx="0" cy="0" r="4" fill="${core}"/>
+                        `;
+                    case 2:
+                        return `
+                            ${ring(8, 0, a => `<path d="M0 0 C-5 -9,-8 -21,-2 -24 C0 -22,1 -22,3 -24 C8 -21,5 -9,0 0Z" fill="${c2}" stroke="${c1}" stroke-width=".6" transform="rotate(${a})"/>`)}
+                            <circle cx="0" cy="0" r="5" fill="${core}"/>
+                            ${ring(8, 15, a => `<circle cx="0" cy="-6.2" r="1" fill="#FFF3B0" transform="rotate(${a})"/>`)}
+                        `;
+                    case 3:
+                        return `
+                            <path d="M0 8 C-14 4,-16 -14,-6 -22 C-2 -14,0 -6,0 8Z" fill="${c1}"/>
+                            <path d="M0 8 C14 4,16 -14,6 -22 C2 -14,0 -6,0 8Z" fill="${c1}"/>
+                            <path d="M0 9 C-11 5,-11 -15,0 -24 C11 -15,11 5,0 9Z" fill="${c2}"/>
+                            <path d="M0 9 C-6 4,-5 -11,0 -18 C5 -11,6 4,0 9Z" fill="${c3}" opacity=".75"/>
+                        `;
+                    case 4:
+                        return `
+                            ${ring(6, 0, a => `<path d="M0 0 C-8 -7,-9 -19,0 -23 C9 -19,8 -7,0 0Z" fill="${c1}" transform="rotate(${a})"/>`)}
+                            ${ring(6, 30, a => `<path d="M0 0 C-6 -5,-6 -15,0 -18 C6 -15,6 -5,0 0Z" fill="${c3}" transform="rotate(${a})"/>`)}
+                            <circle cx="0" cy="0" r="4.8" fill="#4A3B32"/>
+                            ${ring(8, 0, a => `<circle cx="0" cy="-6.5" r="1.1" fill="${core}" transform="rotate(${a})"/>`)}
+                        `;
+                    case 5:
+                        return `
+                            <path d="M0 10 L0 -12 M0 2 L-10 -8 M0 0 L10 -9 M-5 -3 L-12 2 M5 -4 L12 1" stroke="#7A9E6E" stroke-width="1.6" stroke-linecap="round" fill="none"/>
+                            ${[[0,-14,4.5],[-11,-9,4],[11,-10,4],[-13,2,3.5],[13,1,3.5],[-4,-7,3.8],[5,-6,3.8],[0,-3,4]].map(([bx,by,r]) =>
+                                `<circle cx="${bx}" cy="${by}" r="${r}" fill="#FFFDFB" stroke="#E5D1BE" stroke-width=".8"/><circle cx="${bx}" cy="${by}" r="${r*0.38}" fill="${core}"/>`
+                            ).join('')}
+                        `;
+                    case 6:
+                        return `
+                            ${ring(12, 0, a => `<path d="M0 0 L-4 -14 Q0 -23 4 -14 Z" fill="${c1}" transform="rotate(${a})"/>`)}
+                            ${ring(10, 18, a => `<path d="M0 0 L-3.5 -11 Q0 -18 3.5 -11 Z" fill="${c2}" transform="rotate(${a})"/>`)}
+                            ${ring(8, 9, a => `<path d="M0 0 L-3 -7 Q0 -12 3 -7 Z" fill="${c3}" transform="rotate(${a})"/>`)}
+                            <circle cx="0" cy="0" r="3.5" fill="${core}"/>
+                        `;
+                    case 7:
+                        return `
+                            <circle cx="0" cy="0" r="18" fill="${c1}"/>
+                            ${ring(9, 0, a => `<ellipse cx="0" cy="-11" rx="7" ry="5" fill="${c2}" transform="rotate(${a})"/>`)}
+                            ${ring(7, 20, a => `<ellipse cx="0" cy="-7" rx="5.5" ry="4" fill="${c3}" transform="rotate(${a})"/>`)}
+                            ${ring(5, 10, a => `<ellipse cx="0" cy="-3.5" rx="3.5" ry="2.5" fill="${c1}" transform="rotate(${a})"/>`)}
+                            <circle cx="0" cy="0" r="2.2" fill="${core}"/>
+                        `;
+                    case 8:
+                        return `
+                            ${[[-8,-7],[8,-7],[-8,7],[8,7],[0,-11],[0,9],[-11,0],[11,0],[0,0]].map(([hx,hy], idx) => `
+                                <g transform="translate(${hx},${hy}) rotate(${idx * 17})">
+                                    ${ring(4, 0, a => `<ellipse cx="0" cy="-4.2" rx="3.2" ry="4.5" fill="${idx % 2 ? c2 : c3}" stroke="${c1}" stroke-width=".4" transform="rotate(${a})"/>`)}
+                                    <circle cx="0" cy="0" r="1.4" fill="${core}"/>
+                                </g>
+                            `).join('')}
+                        `;
+                    case 9:
+                        return `
+                            ${ring(14, 0, a => `<ellipse cx="0" cy="-13.5" rx="2.6" ry="8.5" fill="${c3}" stroke="${c1}" stroke-width=".4" transform="rotate(${a})"/>`)}
+                            <circle cx="0" cy="0" r="5.5" fill="${core}"/>
+                            <circle cx="-1.5" cy="-1.5" r="1" fill="#FFFDFB" opacity=".7"/>
+                        `;
+                    case 10:
+                        return `
+                            ${ring(6, 0, a => `<path d="M0 0 C-10 -9,-8 -20,0 -22 C8 -20,10 -9,0 0Z" fill="${c1}" transform="rotate(${a})"/>`)}
+                            ${ring(6, 30, a => `<path d="M0 0 C-8 -7,-6 -16,0 -17 C6 -16,8 -7,0 0Z" fill="${c2}" transform="rotate(${a})"/>`)}
+                            ${ring(6, 0, a => `<line x1="0" y1="0" x2="0" y2="-6.5" stroke="${core}" stroke-width="1.2" transform="rotate(${a})"/>`)}
+                            ${ring(6, 0, a => `<circle cx="0" cy="-7" r="1.3" fill="${core}" transform="rotate(${a})"/>`)}
+                        `;
+                    default:
+                        return `
+                            <path d="M0 12 L0 -18" stroke="#6E9267" stroke-width="1.8" stroke-linecap="round"/>
+                            ${[[-5,4,3.5],[5,3,3.5],[-5,-2,3.3],[5,-3,3.3],[-4,-8,3],[4,-9,3],[-3,-14,2.6],[3,-14,2.6],[0,-18,2.8]].map(([lx,ly,r], idx) =>
+                                `<ellipse cx="${lx}" cy="${ly}" rx="${r}" ry="${r*1.3}" fill="${idx % 2 ? c1 : c2}" transform="rotate(${lx < 0 ? -25 : lx > 0 ? 25 : 0} ${lx} ${ly})"/>`
+                            ).join('')}
+                        `;
+                }
+            }
+
+            function buildNaturalFoliage(fx, fy, i) {
+                const side = fx < 170 ? -1 : fx > 170 ? 1 : (i % 2 ? 1 : -1);
+                const lx = (170 + fx) / 2 + side * 8;
+                const ly = (236 + fy) / 2;
+
+                if (i % 2 === 0) {
+                    const ang = side * (22 + (i % 3) * 10);
+                    return `
+                        <g class="leaf-anim" transform="translate(${lx}, ${ly}) rotate(${ang})">
+                            <path d="M0 14 Q${side * 4} -4 ${side * 8} -22" stroke="#6E9267" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+                            <ellipse cx="${side * -6}" cy="4" rx="6.5" ry="4.5" transform="rotate(${-25 * side} ${side * -6} 4)" fill="#89AE82"/>
+                            <ellipse cx="${side * 8}" cy="-2" rx="6.5" ry="4.5" transform="rotate(${25 * side} ${side * 8} -2)" fill="#96BA8F"/>
+                            <ellipse cx="${side * -3}" cy="-10" rx="6" ry="4" transform="rotate(${-20 * side} ${side * -3} -10)" fill="#7FA478"/>
+                            <ellipse cx="${side * 10}" cy="-15" rx="5.5" ry="3.8" transform="rotate(${20 * side} ${side * 10} -15)" fill="#9EC197"/>
+                            <ellipse cx="${side * 8}" cy="-24" rx="4.5" ry="5.5" fill="#A6C89F"/>
+                        </g>
+                    `;
+                } else {
+                    const ang = side * (32 + (i % 4) * 8);
+                    return `
+                        <g class="leaf-anim" transform="translate(${lx}, ${ly}) rotate(${ang})">
+                            <path d="M0 0 C${side * 12} -14, ${side * 28} -8, ${side * 30} 4 C${side * 20} 14, ${side * 6} 10, 0 0Z" fill="#739B68"/>
+                            <path d="M1 0 Q${side * 15} -2 ${side * 28} 3" stroke="#96BD8B" stroke-width="1.2" fill="none" stroke-linecap="round"/>
+                        </g>
+                    `;
+                }
+            }
+
+            let currentChars = [];
+            let usedTypes = new Set();
+            let usedCombos = new Set();
+            let noteTimer = null;
+
+            function pickUniqueFlowerSpec(char, index) {
+                const code = char.toUpperCase().charCodeAt(0);
+                let flowerType = (code + index * 5) % TOTAL_TYPES;
+
+                if (usedTypes.size < TOTAL_TYPES) {
+                    let step = 0;
+                    while (usedTypes.has(flowerType) && step < TOTAL_TYPES) {
+                        flowerType = (flowerType + 1) % TOTAL_TYPES;
+                        step++;
+                    }
+                }
+                usedTypes.add(flowerType);
+
+                let paletteIdx = (code + index * 3) % PALETTES.length;
+                let attempt = 0;
+                while (usedCombos.has(`${flowerType}-${paletteIdx}`) && attempt < PALETTES.length) {
+                    paletteIdx = (paletteIdx + 1) % PALETTES.length;
+                    attempt++;
+                }
+                usedCombos.add(`${flowerType}-${paletteIdx}`);
+
+                return { flowerType, palette: PALETTES[paletteIdx] };
+            }
+
+            function addBouquetFlower(char, i) {
+                const { flowerType, palette } = pickUniqueFlowerSpec(char, i);
+                const [c1, c2, c3, core] = palette;
+                const [fx, fy, scale, tilt] = BOUQUET_SPOTS[i % BOUQUET_SPOTS.length];
+
+                const folG = svgEl('g', {});
+                folG.innerHTML = buildNaturalFoliage(fx, fy, i);
+                foliageLayer.appendChild(folG);
+
+                const ctrlX = (170 + fx) / 2 + (fx < 170 ? -12 : fx > 170 ? 12 : (i % 2 ? 5 : -5));
+                const ctrlY = (238 + fy) / 2;
+                stemsLayer.appendChild(svgEl('path', {
+                    class: 'stem-anim',
+                    d: `M170 264 L170 236 Q${ctrlX} ${ctrlY} ${fx} ${fy}`,
+                    stroke: i % 2 ? '#688F5E' : '#779E6D',
+                    'stroke-width': '3.4',
+                    'stroke-linecap': 'round',
+                    fill: 'none'
+                }));
+
+                const headG = svgEl('g', { transform: `translate(${fx}, ${fy}) rotate(${tilt}) scale(${scale})` });
+                headG.innerHTML = `<g class="bloom-anim" filter="url(#softPetal)">${buildNaturalBloom(flowerType, c1, c2, c3, core)}</g>`;
+                headsLayer.appendChild(headG);
+
+                const chip = document.createElement('span');
+                chip.className = 'letter-chip';
+                chip.textContent = char.toUpperCase();
+                lettersRow.appendChild(chip);
+            }
+
+            function updateUI(raw) {
+                const chars = [...raw].filter(c => c.trim());
+                const hasText = chars.length > 0;
+
+                clearBtn.classList.toggle('is-visible', raw.length > 0);
+                emptyGarden.style.display = hasText ? 'none' : 'block';
+                bouquetSvg.style.display = hasText ? 'block' : 'none';
+                wrapBack.classList.toggle('is-hidden-part', !hasText);
+                wrapFront.classList.toggle('is-hidden-part', !hasText);
+                flowerCount.textContent = `${chars.length} bunga unik`;
+
+                if (chars.length >= currentChars.length && currentChars.every((c, i) => c === chars[i])) {
+                    for (let i = currentChars.length; i < chars.length; i++) addBouquetFlower(chars[i], i);
+                } else {
+                    foliageLayer.innerHTML = '';
+                    stemsLayer.innerHTML = '';
+                    headsLayer.innerHTML = '';
+                    lettersRow.innerHTML = '';
+                    usedTypes.clear();
+                    usedCombos.clear();
+                    chars.forEach(addBouquetFlower);
+                }
+                currentChars = chars;
+
+                clearTimeout(noteTimer);
+                if (hasText) {
+                    noteTimer = setTimeout(() => {
+                        closingText.textContent = `“Lucu ya, ternyata ${chars.length} huruf dari nama "${raw.trim()}" bisa menyatu menjadi buket bunga yang secantik ini.”`;
+                        closingNote.classList.add('is-shown');
+                    }, 750);
+                } else closingNote.classList.remove('is-shown');
+            }
+
+            nameInput.addEventListener('input', e => updateUI(e.target.value));
+            clearBtn.addEventListener('click', () => { nameInput.value = ''; updateUI(''); nameInput.focus(); });
+
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const ambient = $('.ambient-layer'), colors = ['#F7B2C4', '#FAD2DC', '#F7C6B3', '#E3C3EC'];
+                setInterval(() => {
+                    if (document.hidden) return;
+                    const p = document.createElement('div');
+                    p.className = 'falling-petal';
+                    p.style.cssText = `left:${4 + Math.random() * 92}vw;background:${colors[(Math.random() * 4) | 0]};--dur:${8 + Math.random() * 6}s;--sway:${-55 + Math.random() * 110}px`;
+                    p.addEventListener('animationend', () => p.remove(), { once: true });
+                    ambient.appendChild(p);
+                }, 1400);
+            }
+        })();
+    </script>
+</body>
+</html>

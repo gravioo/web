@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Last</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;400;500;600&display=swap');
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100dvh;
+            background: url('img/backgroun3.jpg') center / cover no-repeat fixed;
+            font-family: 'Quicksand', sans-serif;
+            overflow-x: hidden;
+            color: #4a4a4a;
+        }
+
+        .magic-sparkles, .floating-hearts {
+            position: fixed;
+            inset: 0;
+            pointer-events: none;
+        }
+        .magic-sparkles { z-index: 1; }
+        .floating-hearts { z-index: 2; }
+
+        .magic-sparkles::before, .magic-sparkles::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background-image: radial-gradient(circle, white 1px, transparent 1px);
+            background-size: 50px 50px;
+            animation: sparkleLayer 8s linear infinite;
+            opacity: .5;
+        }
+        .magic-sparkles::after { animation-delay: -4s; transform: rotate(45deg); }
+        @keyframes sparkleLayer { from { transform: translateY(0); } to { transform: translateY(-50px); } }
+
+        .heart {
+            position: absolute;
+            font-size: 1.5rem;
+            color: rgba(255, 105, 180, .6);
+            animation: floatHeart var(--dur, 6s) ease-in-out var(--delay, 0s) infinite;
+        }
+        @keyframes floatHeart {
+            from { transform: translate(0, 100vh) rotate(0deg); }
+            to   { transform: translate(var(--tx, 0), -100vh) rotate(360deg); }
+        }
+
+        .welcome { text-align: center; padding: 4rem 2rem; position: relative; z-index: 3; }
+        .welcome h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 4rem;
+            color: #ff69b4;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, .1);
+            animation: fadeInScale 2s ease;
+        }
+        .welcome p { font-size: 1.2rem; max-width: 600px; margin: 1.5rem auto; line-height: 1.6; animation: fadeIn 2s ease .5s both; }
+
+        .memory-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+            gap: 2rem;
+            position: relative;
+            z-index: 3;
+        }
+        .memory-card {
+            background: rgba(255, 255, 255, .9);
+            border-radius: 20px;
+            padding: 1.5rem;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, .1);
+            transition: all .5s cubic-bezier(.4, 0, .2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+        .memory-card:hover { transform: translateY(-10px) scale(1.02); box-shadow: 0 15px 30px rgba(0, 0, 0, .15); }
+        .memory-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, .4), transparent);
+            transform: translateX(-100%);
+            transition: .5s;
+        }
+        .memory-card:hover::before { transform: translateX(100%); }
+        .memory-img { width: 100%; height: 250px; object-fit: cover; border-radius: 15px; margin-bottom: 1rem; transition: transform .5s ease; }
+        .memory-card:hover .memory-img { transform: scale(1.05); }
+        .memory-date { font-family: 'Dancing Script', cursive; color: #ff69b4; font-size: 1.3rem; margin-bottom: .5rem; }
+        .memory-caption { font-size: 1rem; line-height: 1.5; color: #666; }
+
+        .final-message {
+            text-align: center;
+            padding: 4rem 2rem;
+            background: rgba(255, 255, 255, .3);
+            backdrop-filter: blur(10px);
+            margin-top: 3rem;
+            position: relative;
+            z-index: 3;
+        }
+        .final-message h2 { font-family: 'Dancing Script', cursive; font-size: 3rem; color: #ff69b4; margin-bottom: 2rem; animation: heartbeat 2s infinite; }
+        .final-message p { font-size: 1.2rem; max-width: 800px; margin: 0 auto 2rem; line-height: 1.8; }
+
+        .goodbye-btn {
+            display: inline-block;
+            margin: 6px;
+            padding: 1rem 2rem;
+            font-size: 1.2rem;
+            background: linear-gradient(45deg, #ff69b4, #da70d6);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: all .3s ease;
+            box-shadow: 0 5px 15px rgba(255, 105, 180, .4);
+            animation: float 3s infinite ease-in-out;
+        }
+        .goodbye-btn:hover { transform: translateY(-5px); box-shadow: 0 8px 20px rgba(255, 105, 180, .6); }
+
+        @keyframes heartbeat   { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.1); } }
+        @keyframes float       { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+        @keyframes fadeInScale { from { opacity: 0; transform: scale(.8); } to { opacity: 1; transform: scale(1); } }
+        @keyframes fadeIn      { from { opacity: 0; } to { opacity: 1; } }
+
+        ::-webkit-scrollbar { width: 12px; }
+        ::-webkit-scrollbar-track { background: rgba(255, 255, 255, .4); }
+        ::-webkit-scrollbar-thumb { background: linear-gradient(45deg, #ff69b4, #da70d6); border-radius: 6px; }
+
+        @media (max-width: 768px) {
+            body { background-attachment: scroll; }
+            .welcome { padding: 2.5rem 1.25rem 1.5rem; }
+            .welcome h1 { font-size: clamp(2.1rem, 8vw, 3rem); }
+            .welcome p, .final-message p { font-size: 1rem; }
+            .memory-container { grid-template-columns: 1fr; padding: 1.25rem; gap: 1.25rem; }
+            .memory-img { height: 220px; }
+            .final-message { padding: 2.5rem 1.25rem; }
+            .final-message h2 { font-size: clamp(1.8rem, 7vw, 2.5rem); }
+            .goodbye-btn { display: block; width: min(100%, 280px); margin: 10px auto; padding: .9rem 1.5rem; font-size: 1.05rem; }
+        }
+    </style>
+</head>
+<body>
+    <audio id="bg-music" autoplay loop>
+        <source src="music/music3.mp3" type="audio/mp3">
+    </audio>
+
+    <div class="magic-sparkles"></div>
+    <div class="floating-hearts"></div>
+
+    <section class="welcome">
+        <h1>Galeri Buyutt</h1>
+        <p>Kalau suatu hari semuanya terasa berat, Tanya aja aku jan sungkan </p>
+    </section>
+
+    <div class="memory-container">
+        <div class="memory-card">
+            <img src="img/kuliah grav.jpeg" alt="Foto lu pas kecil" class="memory-img">
+            <div class="memory-date">asik ni udah 18 tahun</div>
+            <div class="memory-caption">Yeah gak lama lagi umurnya kepala 2 nihh... Walaupun banyak maslah tetapko semangat untuk hidup na.</div>
+        </div>
+        <div class="memory-card">
+            <img src="img/miror.jpeg" alt="Bareng Kakak" class="memory-img">
+            <div class="memory-date">MODE POSE</div>
+            <div class="memory-caption">Sumpah banyakin foto-foto kek selfie kek apa kek dah biar gak bingung gwe pilih foto </div>
+        </div>
+        <div class="memory-card">
+            <img src="img/bayi grav.jpeg" alt="gemes sih kata aku" class="memory-img">
+            <div class="memory-date">Udah Imut Dari Kecil</div>
+            <div class="memory-caption">Saat dimana kamu belum kenal deadline,belum kenal stres ,belum pernah ketipu eaaa tapi sudah jago bergaya.MEMANG PEDE DARI LAHIR NEGRIKO MMG BUYUT</div>
+        </div>
+    </div>
+
+    <section class="final-message">
+        <h2>congrats deh sekali lagi karena sudah 18 tahun .</h2>
+        <p>Nek Buyut makasih banyak deh atas 2 tahun deh kita berteman walaupun kadang loss contact atau terus kadang tiba tiiba kek orang asing tapi ty deh buyut .<br>🌸</p>
+        <p>Jujur ini gwe bingung mau ngasih hadiah apa</p>
+        <a href="index.html" class="goodbye-btn">Home</a>
+        <a href="pesan.html" class="goodbye-btn">✉️ Pesan Terahkir</a>
+        <a href="christmas.html" class="goodbye-btn">🎄 Merry Christmas</a>
+        <a href="bunga.html" class="goodbye-btn">💐 Buket Bunga Namamu</a>
+        <a href="ajakan.html" class="goodbye-btn"> ✉️ Ada Satu Hal Lagi...</a>
+    </section>
+
+    <script>
+        const heartsEl = document.querySelector('.floating-hearts');
+        [
+            ['5%', '6s', '0s', '20px', '🍃'],
+            ['15%', '8s', '1s', '-30px', '💦'],
+            ['85%', '7s', '2s', '40px', '🐥'],
+            ['92%', '9s', '3s', '-20px', '☃️'],
+            ['75%', '5s', '4s', '30px', '💕']
+        ].forEach(([left, dur, delay, tx, icon]) => {
+            const el = document.createElement('div');
+            el.className = 'heart';
+            el.textContent = icon;
+            el.style.left = left;
+            el.style.setProperty('--dur', dur);
+            el.style.setProperty('--delay', delay);
+            el.style.setProperty('--tx', tx);
+            heartsEl.appendChild(el);
+        });
+
+        const music = document.getElementById('bg-music');
+        music.volume = 0.6;
+        document.body.addEventListener('click', () => music.play().catch(() => {}), { once: true });
+    </script>
+</body>
+</html>

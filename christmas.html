@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Merry Christmas</title>
+    <style>
+        .menu {
+            position: fixed;
+            top: 12px;
+            left: 12px;
+            right: 12px;
+            display: flex;
+            justify-content: space-between;
+            z-index: 2;
+        }
+
+        .menu a,
+        .menu button {
+            padding: 10px 18px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(45deg, #ff69b4, #da70d6);
+            color: white;
+            font: 600 15px sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        html, body {
+            margin: 0;
+            padding: 0;
+            background: #000;
+            overflow: hidden;
+            min-height: 100dvh;
+        }
+        @media (max-width: 480px) {
+            .menu a,
+            .menu button {
+                padding: 8px 14px;
+                font-size: 13px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <audio id="bg-music" src="music/christmast.mp3" autoplay loop></audio>
+
+    <nav class="menu">
+        <a href="last.html">← Kembali</a>
+    </nav>
+
+    <script src="christmas_tree.js"></script>
+
+    <script>
+        const music = document.getElementById('bg-music');
+        music.volume = 0.6;
+
+        const putar = () => music.play().catch(() => {});
+        putar();
+        document.addEventListener('pointerdown', putar, { once: true });
+    </script>
+</body>
+</html>

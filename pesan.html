@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sedikit Pesan </title>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100dvh;
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, #fff1e9, #f9dce5, #fcebdc);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 25px;
+            color: #75515b;
+        }
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: rgba(255, 255, 255, .85);
+            padding: 35px 25px;
+            border-radius: 30px;
+            text-align: center;
+            box-shadow: 0 12px 35px rgba(157, 104, 120, .15);
+            border: 2px solid white;
+        }
+        h1 { font-family: 'Fredoka', sans-serif; font-size: 34px; color: #c77991; margin-bottom: 12px; }
+        .description { font-size: 15px; line-height: 1.7; margin-bottom: 30px; }
+        .media-card {
+            background: #fff5f5;
+            padding: 22px;
+            border-radius: 22px;
+            margin-top: 18px;
+            border: 1px solid #f6dce4;
+            transition: transform .35s ease, box-shadow .35s ease, border-color .35s ease, background .35s ease;
+        }
+        .media-card.is-active {
+            background: #fff9fa;
+            border-color: #e4a3b7;
+            transform: translateY(-3px);
+            box-shadow: 0 12px 26px rgba(185, 109, 134, .18);
+        }
+        .media-card h2 { font-family: 'Fredoka', sans-serif; font-size: 23px; margin-bottom: 8px; color: #b96d86; }
+        .media-card p { font-size: 14px; margin-bottom: 17px; }
+        button {
+            background: #d88ba2;
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 30px;
+            font: 800 15px 'Nunito', sans-serif;
+            cursor: pointer;
+            transition: .3s;
+        }
+        button:hover { background: #bd6e89; transform: translateY(-3px); }
+        .media-content { display: none; margin-top: 20px; opacity: 0; transform: translateY(14px) scale(.97); }
+        .media-content.is-open { display: block; animation: slideReveal .45s cubic-bezier(.22, 1, .36, 1) forwards; }
+        @keyframes slideReveal {
+            from { opacity: 0; transform: translateY(16px) scale(.96); }
+            to   { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .drive-link-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            border-radius: 30px;
+            background: linear-gradient(135deg, #c77991, #d88ba2);
+            color: #fff;
+            font-weight: 800;
+            font-size: 15px;
+            text-decoration: none;
+            box-shadow: 0 6px 16px rgba(185, 109, 134, .25);
+            transition: transform .25s ease, box-shadow .25s ease;
+        }
+        .drive-link-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(185, 109, 134, .35); }
+        audio { width: 100%; }
+        .back-button {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 11px 24px;
+            background: #f3dce3;
+            color: #a65f78;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 800;
+            transition: .3s;
+        }
+        .back-button:hover { background: #edc6d3; }
+        @media (max-width: 480px) {
+            body { padding: 16px 12px; }
+            h1 { font-size: 26px; }
+            .container { padding: 24px 16px; border-radius: 22px; }
+            .media-card { padding: 18px 14px; }
+            button, .drive-link-btn { width: 100%; padding: 12px 16px; font-size: 14px; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Kesan Pesan</h1>
+        <p class="description">Hmm ini bagian terahkir dari semuanya Kalau minat Buka aja </p>
+
+        <div class="media-card">
+            <h2>🎬 Video Spesial</h2>
+            <p>HAL RAHASIA</p>
+            <button onclick="bukaMedia('video-content-drive')">Buka Dah Biar Lu Tau</button>
+            <div class="media-content" id="video-content-drive">
+                <a id="video-player-drive" class="drive-link-btn" href="https://drive.google.com/drive/folders/1IyCzchsImCLqTS80NIDWoMXRuGpTB_Sr?usp=drive_link" target="_blank" rel="noopener noreferrer">🎬 Tonton Video di Google Drive ↗</a>
+            </div>
+        </div>
+
+        <div class="media-card">
+            <h2>🎧 Pesan Suara</h2>
+            <p></p>
+            <button onclick="bukaMedia('voice-content')">Dengarko dulu ini</button>
+            <div class="media-content" id="voice-content">
+                <audio id="voice-player" controls>
+                    <source src="music/suara1.mp3" type="audio/mpeg">
+                    Browser kamu tidak mendukung audio.
+                </audio>
+            </div>
+        </div>
+
+        <a href="last.html" class="back-button">← Kembali</a>
+    </div>
+
+    <script>
+        const mediaItems = [
+            ['video-content-drive', 'video-player-drive'],
+            ['voice-content', 'voice-player']
+        ];
+
+        function bukaMedia(targetId) {
+            mediaItems.forEach(([contentId, playerId]) => {
+                const content = document.getElementById(contentId);
+                const player = document.getElementById(playerId);
+                const card = content.closest('.media-card');
+                const open = contentId === targetId && !content.classList.contains('is-open');
+
+                content.classList.toggle('is-open', open);
+                card.classList.toggle('is-active', open);
+
+                if (open) {
+                    player?.play?.().catch(() => {});
+                    setTimeout(() => card.scrollIntoView({ behavior: 'smooth', block: 'center' }), 120);
+                } else {
+                    player?.pause?.();
+                }
+            });
+        }
+    </script>
+    <script src="interaksi_pesan.js" defer></script>
+</body>
+</html>

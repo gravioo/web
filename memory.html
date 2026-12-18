@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A Little Memory of You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        :root { --pink: #F7D6E0; --cream: #FFF9F3; --beige: #F3E5D8; --rose: #B97883; --rose-d: #9B5D68; --brown: #59483F; --brown-s: #806B5E; --taupe: #9A6658; }
+        body {
+            min-height: 100dvh; font-family: 'Nunito', sans-serif; color: var(--brown);
+            background: radial-gradient(circle at 15% 15%, rgba(247,214,224,.55), transparent 45%), radial-gradient(circle at 85% 80%, rgba(243,229,216,.75), transparent 50%), linear-gradient(145deg, #FFF9F3, #FCEEF2 55%, #F6E6DC);
+            display: flex; align-items: center; justify-content: center; padding: clamp(16px, 3vw, 32px) 14px; overflow-x: hidden;
+        }
+        .ambient-layer { position: fixed; inset: 0; pointer-events: none; z-index: 0; overflow: hidden; }
+        .ambient-item { position: absolute; top: -30px; opacity: 0; animation: floatDown var(--dur, 11s) linear forwards; user-select: none; }
+        .journal-wrap { position: relative; z-index: 2; width: min(100%, 720px); perspective: 1400px; }
+        .journal-page {
+            position: relative; border: 2px solid #FFFDFB; border-radius: 26px; padding: clamp(24px, 4.5vw, 44px) clamp(20px, 4.5vw, 42px);
+            background: repeating-linear-gradient(transparent, transparent 31px, rgba(185,120,131,.09) 31px, rgba(185,120,131,.09) 32px), var(--cream);
+            box-shadow: 0 20px 50px rgba(89,72,63,.13), inset 0 0 0 1px rgba(185,120,131,.16);
+            transform-origin: left center; animation: pageOpen .65s cubic-bezier(.22,1,.36,1);
+        }
+        .tape { position: absolute; width: 86px; height: 24px; background: rgba(247,214,224,.75); border-inline: 2px dotted rgba(255,255,255,.85); box-shadow: 0 2px 6px rgba(89,72,63,.08); pointer-events: none; }
+        .tape-tl { top: -10px; left: 26px; transform: rotate(-7deg); }
+        .tape-tr { top: -10px; right: 26px; transform: rotate(6deg); background: rgba(243,229,216,.85); }
+        .hidden { display: none !important; }
+        .eyebrow { font: 800 .78rem 'Nunito', sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--taupe); margin-bottom: 10px; }
+        h1, h2 { font-family: 'Fredoka', sans-serif; color: var(--brown); line-height: 1.25; }
+        h1 { font-size: clamp(1.75rem, 4.4vw, 2.55rem); margin-bottom: 12px; }
+        h2 { font-size: clamp(1.3rem, 3.2vw, 1.75rem); margin-bottom: 10px; }
+        .subtitle { font: italic 500 clamp(1.02rem, 2.3vw, 1.22rem)/1.6 'Playfair Display', serif; color: var(--rose-d); margin-bottom: 14px; }
+        .lead-copy { font-size: .98rem; line-height: 1.7; color: var(--brown-s); max-width: 540px; margin: 0 auto 24px; }
+        .fade-text { animation: softText .65s ease both; }
+        .polaroid-doodle { width: 176px; margin: 0 auto 22px; padding: 12px 12px 18px; background: #fff; border-radius: 6px; box-shadow: 0 10px 24px rgba(89,72,63,.12); transform: rotate(-2.5deg); transition: transform .35s ease; }
+        .polaroid-doodle:hover { transform: rotate(0) scale(1.03); }
+        .polaroid-frame { height: 132px; border-radius: 4px; background: linear-gradient(155deg, #FCEEF2, #F5E6DC); display: grid; place-items: center; }
+        .polaroid-caption { margin-top: 10px; font: 700 1.2rem 'Caveat', cursive; color: var(--rose-d); text-align: center; }
+        .chapter-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 24px; }
+        .chapter-pill { padding: 9px 10px; border-radius: 14px; background: rgba(243,229,216,.55); border: 1px solid rgba(185,120,131,.18); text-align: center; font: 700 .78rem 'Nunito', sans-serif; color: var(--brown-s); transition: .3s ease; }
+        .chapter-pill span { display: block; font-size: .68rem; letter-spacing: .08em; text-transform: uppercase; opacity: .78; }
+        .chapter-pill.is-active { background: linear-gradient(135deg, #F7D6E0, #FBE9EE); border-color: var(--rose); color: var(--brown); box-shadow: 0 4px 12px rgba(185,120,131,.18); transform: translateY(-2px); }
+        .chapter-pill.is-done { background: rgba(255,255,255,.85); border-color: rgba(185,120,131,.4); color: var(--rose-d); }
+        .question-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+        .optional-tag { padding: 4px 10px; border-radius: 999px; background: var(--beige); color: var(--taupe); font-size: .75rem; font-weight: 800; }
+        textarea { width: 100%; min-height: 155px; margin-top: 12px; padding: 16px 18px; border-radius: 18px; border: 1.5px solid rgba(185,120,131,.32); background: rgba(255,253,250,.92); font: 600 1rem/1.65 'Nunito', sans-serif; color: var(--brown); resize: vertical; outline: none; transition: .25s ease; }
+        textarea::placeholder { color: #A69084; font-style: italic; }
+        textarea:focus { border-color: var(--rose); box-shadow: 0 0 0 4px rgba(247,214,224,.55); }
+        .helper-row { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: .8rem; color: var(--brown-s); min-height: 20px; }
+        .error-hint { color: #B44D61; font-weight: 700; }
+        .btn-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 24px; }
+        .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 13px 26px; border-radius: 999px; border: 1.5px solid transparent; font: 800 .95rem 'Nunito', sans-serif; cursor: pointer; text-decoration: none; transition: .2s ease; }
+        .btn:hover { transform: translateY(-2px); }
+        .btn:active { transform: scale(.97); }
+        .btn-primary { background: linear-gradient(135deg, #C7838F, #B97883); color: #fff; box-shadow: 0 8px 20px rgba(185,120,131,.32); }
+        .btn-primary:hover { box-shadow: 0 12px 24px rgba(185,120,131,.42); }
+        .btn-soft { background: var(--beige); color: var(--brown); border-color: rgba(154,102,88,.22); }
+        .btn-soft:hover { background: #EAD8C8; }
+        .envelope-stage { text-align: center; padding: 10px 0 6px; }
+        .envelope-btn { position: relative; width: min(86vw, 310px); height: 195px; margin: 16px auto 12px; border: none; background: transparent; cursor: pointer; perspective: 900px; display: block; }
+        .env-body { position: relative; width: 100%; height: 100%; border-radius: 18px; background: linear-gradient(160deg, #FFFDF9, #F9E5EA); border: 2px solid #fff; box-shadow: 0 18px 38px rgba(89,72,63,.16); overflow: hidden; }
+        .env-body::before { content: ""; position: absolute; inset: 0; background: linear-gradient(to bottom right, transparent 49.5%, rgba(185,120,131,.16) 50%), linear-gradient(to bottom left, transparent 49.5%, rgba(185,120,131,.16) 50%); background-position: bottom left, bottom right; background-size: 50% 62%; background-repeat: no-repeat; }
+        .env-paper { position: absolute; left: 10%; right: 10%; bottom: 14px; height: 76%; border-radius: 12px; background: #FFFDFB; border: 1px solid rgba(185,120,131,.28); display: grid; place-items: center; font: 700 1.25rem 'Caveat', cursive; color: var(--rose-d); transition: transform .65s cubic-bezier(.22,1,.36,1); }
+        .env-flap { position: absolute; inset: 0 0 auto 0; height: 56%; background: linear-gradient(180deg, #F5D5DE, #ECC0CB); clip-path: polygon(0 0, 100% 0, 50% 100%); transform-origin: top center; transition: transform .6s cubic-bezier(.22,1,.36,1); z-index: 2; }
+        .env-seal { position: absolute; top: 46%; left: 50%; translate: -50% -50%; width: 50px; height: 50px; border-radius: 50%; background: linear-gradient(135deg, #C7838F, #9A6658); color: #fff; font-size: 1.25rem; display: grid; place-items: center; border: 2px solid #fff; box-shadow: 0 6px 16px rgba(154,102,88,.32); z-index: 3; transition: .3s ease; }
+        .envelope-btn.is-open .env-flap { transform: rotateX(180deg); }
+        .envelope-btn.is-open .env-paper { transform: translateY(-44px); }
+        .envelope-btn.is-open .env-seal { opacity: 0; transform: scale(.5); }
+        .letter-box { background: rgba(255,253,250,.88); border: 1px solid rgba(185,120,131,.26); border-radius: 20px; padding: 22px 20px; margin-bottom: 24px; text-align: center; animation: softText .65s ease both; }
+        .letter-box p { font-size: .97rem; line-height: 1.75; color: var(--brown-s); margin-top: 10px; }
+        .memory-card { background: linear-gradient(165deg, #FFFDFB, #FCEEF2 60%, #F7EAE0); border: 2px solid #fff; border-radius: 22px; padding: 26px 22px; box-shadow: 0 14px 34px rgba(89,72,63,.12), inset 0 0 0 1.5px rgba(185,120,131,.22); animation: cardPop .65s cubic-bezier(.22,1,.36,1) both; }
+        .card-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1.5px dashed rgba(185,120,131,.35); padding-bottom: 12px; margin-bottom: 16px; }
+        .card-title { font: 700 1.55rem 'Caveat', cursive; color: var(--rose-d); }
+        .card-date { font: 700 .8rem 'Nunito', sans-serif; color: var(--taupe); background: rgba(255,255,255,.8); padding: 4px 10px; border-radius: 999px; }
+        .card-entry { background: rgba(255,255,255,.75); border-radius: 14px; padding: 12px 15px; margin-bottom: 12px; border-left: 3px solid var(--rose); }
+        .card-entry-label { font: 800 .74rem 'Nunito', sans-serif; letter-spacing: .08em; text-transform: uppercase; color: var(--taupe); margin-bottom: 4px; }
+        .card-entry-text { font-size: .95rem; line-height: 1.6; color: var(--brown); white-space: pre-wrap; word-break: break-word; }
+        .card-footer-doodle { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; font: 700 1.05rem 'Caveat', cursive; color: var(--rose-d); }
+        .toast { position: fixed; bottom: 22px; left: 50%; translate: -50% 20px; background: rgba(89,72,63,.92); color: #FFFDFB; padding: 10px 18px; border-radius: 999px; font: 700 .88rem 'Nunito', sans-serif; opacity: 0; pointer-events: none; z-index: 50; transition: .25s ease; }
+        .toast.on { opacity: 1; translate: -50% 0; }
+        @keyframes floatDown { 0% { transform: translate3d(0,0,0) rotate(0); opacity: 0; } 12%, 88% { opacity: .65; } 100% { transform: translate3d(var(--sway,35px),108vh,0) rotate(220deg); opacity: 0; } }
+        @keyframes pageOpen { from { opacity: 0; transform: rotateY(-10deg) translateY(14px) scale(.98); } to { opacity: 1; transform: none; } }
+        @keyframes softText { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+        @keyframes cardPop { from { opacity: 0; transform: translateY(16px) scale(.96); } to { opacity: 1; transform: none; } }
+        @media (max-width: 560px) { .chapter-nav { gap: 6px; } .chapter-pill { padding: 8px 6px; font-size: .72rem; } .btn-row .btn { width: 100%; } .card-top { flex-direction: column; align-items: flex-start; } }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+    </style>
+</head>
+<body>
+    <div class="ambient-layer" aria-hidden="true"></div>
+    <main class="journal-wrap">
+        <section class="journal-page" id="journal-page">
+            <div class="tape tape-tl"></div>
+            <div class="tape tape-tr"></div>
+
+            <div id="view-intro" class="fade-text" style="text-align:center;">
+                <div class="polaroid-doodle">
+                    <div class="polaroid-frame">
+                        <svg width="110" height="96" viewBox="0 0 110 96" fill="none" aria-hidden="true">
+                            <path d="M55 78C38 66 28 54 28 42c0-9 7-16 15-16 5 0 10 3 12 7 2-4 7-7 12-7 8 0 15 7 15 16 0 12-10 24-27 36z" fill="#F2B5C4"/>
+                            <circle cx="26" cy="24" r="6" fill="#E8C5B0"/><circle cx="84" cy="28" r="5" fill="#F7D6E0"/>
+                            <path d="M84 14l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#B97883"/>
+                            <path d="M22 68l1.5 3.5 3.5 1.5-3.5 1.5-1.5 3.5-1.5-3.5-3.5-1.5 3.5-1.5z" fill="#9A6658"/>
+                        </svg>
+                    </div>
+                    <div class="polaroid-caption">a little memory ♡</div>
+                </div>
+                <div class="eyebrow">Memory Journal</div>
+                <h1>A Little Memory of You</h1>
+                <p class="subtitle">Sebelum semuanya selesai, ada beberapa hal kecil tentang dirimu yang ,umgkin berkenan untukmu.</p>
+                <p class="lead-copy">Setiap orang punya cerita, setiap cerita punya kenangan. Aku ingin tahu sedikit tentang cerita yang membentuk dirimu sampai hari ini' "BTW Ini Cuman Kau Yang Bisa Lihat Jadi Cerita Saja."</p>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-primary" id="btn-begin">Let's Begin ♡</button>
+                    <a href="last.html" class="btn btn-soft">← Kembali</a>
+                </div>
+            </div>
+
+            <div id="view-questions" class="hidden">
+                <div class="chapter-nav">
+                    <div class="chapter-pill" data-step="0"><span>Chapter 01</span>Memory</div>
+                    <div class="chapter-pill" data-step="1"><span>Chapter 02</span>Meaning</div>
+                    <div class="chapter-pill" data-step="2"><span>Chapter 03</span>One More Day</div>
+                </div>
+                <div id="question-box" class="fade-text">
+                    <div class="question-header">
+                        <div class="eyebrow" id="q-chapter" style="margin-bottom:0;"></div>
+                        <span class="optional-tag hidden" id="q-optional">Opsional</span>
+                    </div>
+                    <h2 id="q-title"></h2>
+                    <textarea id="q-input"></textarea>
+                    <div class="helper-row"><span id="q-error" class="error-hint"></span><span>Tersimpan otomatis ♡</span></div>
+                </div>
+                <div class="btn-row">
+                    <button type="button" class="btn btn-soft" id="btn-prev">← Previous</button>
+                    <button type="button" class="btn btn-primary" id="btn-next">Next →</button>
+                </div>
+            </div>
+
+            <div id="view-closing" class="hidden">
+                <div id="envelope-stage" class="envelope-stage fade-text">
+                    <div class="eyebrow">A Letter for You</div>
+                    <h2>Ada surat kecil untukmu</h2>
+                    <button type="button" class="envelope-btn" id="envelope-btn" aria-label="Buka surat penutup">
+                        <div class="env-body"><div class="env-paper">For You ♡</div><div class="env-flap"></div></div>
+                        <div class="env-seal">✉</div>
+                    </button>
+                    <p class="lead-copy" style="margin-bottom:0;">Ketuk amplop untuk membuka halaman terakhir</p>
+                </div>
+                <div id="letter-result" class="hidden">
+                    <div class="letter-box">
+                        <div class="eyebrow">A Letter for You</div>
+                        <h2>Thank You for Sharing Your Story</h2>
+                        <p>Terima kasih sudah berbagi sedikit cerita tentang hidupmu. Mungkin ada kenangan yang membuatmu tersenyum, ada juga yang membuatmu merindukan sesuatu. Tapi semuanya adalah bagian dari perjalanan yang membuatmu menjadi dirimu hari ini.</p>
+                        <p>Aku harap, ke depannya akan ada lebih banyak momen indah yang bisa kamu kenang. Dan semoga suatu hari nanti, kita juga punya cerita yang menjadi salah satu kenangan terbaik dalam hidupmu.</p>
+                    </div>
+                    <div class="memory-card">
+                        <div class="card-top"><div class="card-title">A Little Memory of You</div><div class="card-date" id="card-date"></div></div>
+                        <div class="card-entry"><div class="card-entry-label">Momen Paling Berkesan</div><div class="card-entry-text" id="card-q1"></div></div>
+                        <div class="card-entry"><div class="card-entry-label">Mengapa Begitu Berarti</div><div class="card-entry-text" id="card-q2"></div></div>
+                        <div class="card-entry hidden" id="card-q3-wrap"><div class="card-entry-label">Satu Hari yang Ingin Diulang</div><div class="card-entry-text" id="card-q3"></div></div>
+                        <div class="card-footer-doodle"><span>✿ scrapbook memory journal</span><span>♥ ✦ 🌸</span></div>
+                    </div>
+                    <div class="btn-row">
+                        <button type="button" class="btn btn-primary" id="btn-save-png">Save My Memory</button>
+                        <button type="button" class="btn btn-soft" id="btn-copy">Copy My Story</button>
+                        <button type="button" class="btn btn-soft" id="btn-edit">Edit Cerita</button>
+                        <a href="last.html" class="btn btn-soft">Back to My Memories</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+    <div class="toast" id="toast"></div>
+
+    <script>
+        (() => {
+            'use strict';
+            const KEY = 'little_memory_of_you_v1';
+            const QS = [
+                { key: 'q1', ch: 'Chapter 01 — The Most Beautiful Memory', t: 'Apa momen yang paling berkesan dalam hidupmu sampai saat ini?', ph: 'Ceritakan momen yang tidak akan pernah kamu lupakan...', opt: false },
+                { key: 'q2', ch: 'Chapter 02 — Why It Matters', t: 'Mengapa momen itu begitu berarti buat kamu?', ph: 'Apa yang membuat momen itu spesial? Apakah karena orang yang terlibat, suasananya, atau sesuatu yang sulit dijelaskan?', opt: false },
+                { key: 'q3', ch: 'Chapter 03 — One Day to Repeat', t: 'Kalau kamu bisa mengulang satu hari dalam hidupmu, hari apa yang ingin kamu ulang dan mengapa?', ph: 'Ceritakan satu hari yang ingin kamu rasakan sekali lagi...', opt: true }
+            ];
+            const $ = (s) => document.querySelector(s);
+            const page = $('#journal-page'), qInput = $('#q-input'), qError = $('#q-error'), toastEl = $('#toast');
+            const fmtDate = (d = new Date()) => d.toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+            const replay = (el, anim) => { el.style.animation = 'none'; void el.offsetWidth; el.style.animation = anim; };
+
+            let state = (() => {
+                try { return { q1: '', q2: '', q3: '', view: 'intro', step: 0, savedAt: '', openedLetter: false, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; }
+                catch { return { q1: '', q2: '', q3: '', view: 'intro', step: 0, savedAt: '', openedLetter: false }; }
+            })();
+            const save = () => { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch {} };
+            const toast = (msg) => {
+                toastEl.textContent = msg; toastEl.classList.add('on');
+                clearTimeout(toast._t); toast._t = setTimeout(() => toastEl.classList.remove('on'), 2200);
+            };
+
+            function render(anim = true) {
+                if (anim) replay(page, 'pageOpen .55s cubic-bezier(.22,1,.36,1)');
+                ['intro', 'questions', 'closing'].forEach((v) => $(`#view-${v}`).classList.toggle('hidden', state.view !== v));
+                if (state.view === 'questions') {
+                    const q = QS[state.step];
+                    $('#q-chapter').textContent = q.ch; $('#q-title').textContent = q.t;
+                    $('#q-optional').classList.toggle('hidden', !q.opt);
+                    qInput.placeholder = q.ph; qInput.value = state[q.key] || ''; qError.textContent = '';
+                    document.querySelectorAll('.chapter-pill').forEach((el, i) => {
+                        el.classList.toggle('is-active', i === state.step);
+                        el.classList.toggle('is-done', i < state.step || (Boolean(state[QS[i].key]?.trim()) && i !== state.step));
+                    });
+                    $('#btn-next').textContent = state.step === QS.length - 1 ? 'Finish & Open Letter ♡' : 'Next →';
+                    replay($('#question-box'), 'softText .45s ease both');
+                }
+                if (state.view === 'closing') {
+                    $('#envelope-stage').classList.toggle('hidden', state.openedLetter);
+                    $('#letter-result').classList.toggle('hidden', !state.openedLetter);
+                    if (!state.openedLetter) $('#envelope-btn').classList.remove('is-open');
+                    $('#card-date').textContent = state.savedAt || fmtDate();
+                    $('#card-q1').textContent = state.q1; $('#card-q2').textContent = state.q2;
+                    const hasQ3 = Boolean(state.q3?.trim());
+                    $('#card-q3-wrap').classList.toggle('hidden', !hasQ3);
+                    if (hasQ3) $('#card-q3').textContent = state.q3;
+                }
+            }
+
+            $('#btn-begin').onclick = () => { state.view = 'questions'; state.step = 0; save(); render(); };
+            $('#btn-edit').onclick = () => { state.view = 'questions'; state.step = 0; save(); render(); };
+            $('#btn-prev').onclick = () => { state.step ? state.step-- : (state.view = 'intro'); save(); render(); };
+            qInput.oninput = () => { state[QS[state.step].key] = qInput.value; qError.textContent = ''; save(); };
+            $('#btn-next').onclick = () => {
+                const q = QS[state.step], val = qInput.value.trim();
+                if (!q.opt && !val) { qError.textContent = 'Tuliskan sedikit ceritamu dulu ya ♡'; return qInput.focus(); }
+                state[q.key] = val;
+                state.step < QS.length - 1 ? state.step++ : ((state.view = 'closing'), (state.savedAt = fmtDate()));
+                save(); render();
+            };
+            $('#envelope-btn').onclick = () => {
+                const btn = $('#envelope-btn');
+                if (btn.classList.contains('is-open')) return;
+                btn.classList.add('is-open');
+                setTimeout(() => { state.openedLetter = true; save(); render(false); }, 850);
+            };
+            $('#btn-copy').onclick = async () => {
+                const txt = ['A Little Memory of You', `Tanggal: ${state.savedAt || fmtDate()}`, '', 'Momen Paling Berkesan:', state.q1, '', 'Mengapa Begitu Berarti:', state.q2, ...(state.q3?.trim() ? ['', 'Satu Hari yang Ingin Diulang:', state.q3] : [])].join('\n');
+                try { await navigator.clipboard.writeText(txt); toast('Cerita berhasil disalin ♡'); }
+                catch { toast('Gagal menyalin otomatis, coba salin manual ya'); }
+            };
+            $('#btn-save-png').onclick = () => {
+                const W = 1080, pad = 72, iw = W - pad * 2, cvs = document.createElement('canvas'), ctx = cvs.getContext('2d');
+                const wrap = (t, maxW) => t.split('\n').flatMap((p) => {
+                    const out = []; let line = '';
+                    for (const w of p.split(/\s+/)) {
+                        const test = line ? `${line} ${w}` : w;
+                        if (ctx.measureText(test).width > maxW && line) { out.push(line); line = w; } else line = test;
+                    }
+                    return line ? [...out, line] : out;
+                });
+                ctx.font = '600 28px Nunito, sans-serif';
+                const items = [['MOMEN PALING BERKESAN', state.q1], ['MENGAPA BEGITU BERARTI', state.q2], ...(state.q3?.trim() ? [['SATU HARI YANG INGIN DIULANG', state.q3]] : [])]
+                    .map(([label, val]) => { const lines = wrap(val, iw - 64); return { label, lines, h: 74 + lines.length * 40 }; });
+                const H = 370 + items.reduce((s, e) => s + e.h + 26, 0);
+                cvs.width = W; cvs.height = H;
+                const g = ctx.createLinearGradient(0, 0, W, H);
+                g.addColorStop(0, '#FFF9F3'); g.addColorStop(.55, '#FCEEF2'); g.addColorStop(1, '#F3E5D8');
+                ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+                ctx.fillStyle = 'rgba(255,253,251,.92)'; ctx.strokeStyle = 'rgba(185,120,131,.35)'; ctx.lineWidth = 4;
+                ctx.beginPath(); ctx.roundRect(40, 40, W - 80, H - 80, 32); ctx.fill(); ctx.stroke();
+                ctx.fillStyle = '#9B5D68'; ctx.font = '700 54px Caveat, cursive, serif'; ctx.fillText('A Little Memory of You', pad, 130);
+                ctx.fillStyle = '#9A6658'; ctx.font = '700 24px Nunito, sans-serif'; ctx.fillText(state.savedAt || fmtDate(), pad, 172);
+                ctx.strokeStyle = 'rgba(185,120,131,.35)'; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.moveTo(pad, 200); ctx.lineTo(W - pad, 200); ctx.stroke(); ctx.setLineDash([]);
+                let y = 236;
+                for (const it of items) {
+                    ctx.fillStyle = 'rgba(252,238,242,.55)'; ctx.beginPath(); ctx.roundRect(pad, y, iw, it.h, 20); ctx.fill();
+                    ctx.fillStyle = '#B97883'; ctx.fillRect(pad, y + 14, 6, it.h - 28);
+                    ctx.fillStyle = '#9A6658'; ctx.font = '800 20px Nunito, sans-serif'; ctx.fillText(it.label, pad + 28, y + 40);
+                    ctx.fillStyle = '#59483F'; ctx.font = '600 28px Nunito, sans-serif';
+                    it.lines.forEach((ln, i) => ctx.fillText(ln, pad + 28, y + 82 + i * 40));
+                    y += it.h + 26;
+                }
+                ctx.fillStyle = '#9B5D68'; ctx.font = '700 28px Caveat, cursive, serif'; ctx.fillText('✿ scrapbook memory journal  ♥  ✦', pad, H - 78);
+                Object.assign(document.createElement('a'), { download: 'a-little-memory-of-you.png', href: cvs.toDataURL('image/png') }).click();
+                toast('Kartu kenangan disimpan sebagai PNG ♡');
+            };
+
+            if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const amb = $('.ambient-layer'), icons = ['🌸', '✿', '♡', '✦', '💗'];
+                setInterval(() => {
+                    if (document.hidden) return;
+                    const el = document.createElement('div');
+                    el.className = 'ambient-item'; el.textContent = icons[(Math.random() * icons.length) | 0];
+                    el.style.cssText = `left:${5 + Math.random() * 90}vw;font-size:${14 + Math.random() * 12}px;color:#C7838F;--dur:${8 + Math.random() * 6}s;--sway:${-45 + Math.random() * 90}px`;
+                    el.onanimationend = () => el.remove();
+                    amb.appendChild(el);
+                }, 2200);
+            }
+            render(false);
+        })();
+    </script>
+</body>
+</html>
